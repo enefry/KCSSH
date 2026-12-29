@@ -6,8 +6,6 @@ on:
     paths-ignore: ['**/*.md']
     tags: ['*']
   workflow_dispatch:
-  schedule:
-    - cron: '0 8 * * *'
 
 permissions:
   contents: read
