@@ -3,6 +3,7 @@ name: Unsigned packages
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md']
     tags: ['*']
   workflow_dispatch:
   schedule:
