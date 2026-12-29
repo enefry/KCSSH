@@ -35,4 +35,4 @@
 
 [应用包清单](Sources/Packages/Package.swift)列出 OpenSSL、libssh2 和 Ghostty 依赖。[Argon2 源码说明](Sources/Packages/Sources/CArgon2/README.md)记录了来源和许可。内置 Tailscale 使用[固定版本的 SDK 和本地适配](docs/SSH-Terminal.md#内置-sdk-构建与测试)。
 
-核对构建时请区分源码版本、开发签名、Developer ID 签名与公证结果。未签名归档不能验证钥匙串访问组、XPC 签名或生物识别行为。参见[构建与公证流程](README.md#归档与导出)和[验证记录](docs/KCSSHAgent-Verification.md)。
+核对构建时请区分源码版本、开发签名、Developer ID 签名与公证结果。未签名归档不能验证钥匙串访问组、XPC 签名或生物识别行为。参见[构建与公证流程](docs/Build.md#归档与导出)和[验证记录](docs/KCSSHAgent-Verification.md)。

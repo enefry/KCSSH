@@ -26,7 +26,7 @@
 python3 -I Scripts/verify_localizations.py
 ```
 
-已有[本地 Mac 签名归档](README.md#归档与导出)时，还可以对照应用及内嵌资源包中的编译结果。
+已有[本地 Mac 签名归档](docs/Build.md#归档与导出)时，还可以对照应用及内嵌资源包中的编译结果。
 
 ```sh
 python3 -I Scripts/verify_localizations.py \

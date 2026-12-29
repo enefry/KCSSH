@@ -10,7 +10,7 @@ KCSSH 的 Mac 和 iOS 应用共用密钥库和 SSH 客户端。改动前可先�
 
 ## 准备工程
 
-1. 在 Apple Silicon Mac 上按[源码构建说明](README.md#从源码构建)准备 Xcode、Go 和 XcodeGen。运行 `./Scripts/generate_project.sh` 会准备本地 TailscaleKit，并生成 [Xcode 工程](Sources/KCSSH.xcodeproj)。
+1. 在 Apple Silicon Mac 上按[源码构建说明](docs/Build.md#从源码构建)准备 Xcode、Go 和 XcodeGen。运行 `./Scripts/generate_project.sh` 会准备本地 TailscaleKit，并生成 [Xcode 工程](Sources/KCSSH.xcodeproj)。
 2. 在本地 `Sources/Config/OpenSource.xcconfig` 设置自己的签名团队和基础 Bundle ID。测试数据请与日常密钥库隔离。进行跨设备同步测试时，两端需使用相同团队和基础标识。
 3. 修改工程配置请编辑 [Sources/project.yml](Sources/project.yml)。重新生成后检查工程和共享 Scheme 的差异。应用使用 [Sources/Packages/Package.swift](Sources/Packages/Package.swift)，根目录的 [Package.swift](Package.swift) 只包含部分模块。
 4. Mac 应用使用 `KCSSHMac`，iPhone 和 iPad 使用 `KCSSHiOS`。部分源码目录、资源包和配置变量保留历史名称，修改时请核对目标引用与钥匙串访问组。
