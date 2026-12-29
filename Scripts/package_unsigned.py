@@ -35,6 +35,8 @@ def package(app, output):
                 continue
             if "Mach-O" not in run("file", "-b", path):
                 continue
+            # Strip the linker's debug map, which contains absolute build paths.
+            run("xcrun", "strip", "-S", path)
             # Apple Silicon's linker adds ad-hoc signatures even with signing disabled.
             if "Signature=adhoc" in signature(path):
                 run("codesign", "--remove-signature", path)
@@ -42,6 +44,8 @@ def package(app, output):
                 raise SystemExit(f"Unexpected signature on {path.name}")
             if "arm64" not in run("lipo", "-archs", path).split():
                 raise SystemExit(f"Missing arm64 slice in {path.name}")
+            if bytes(Path.cwd()) + b"/" in path.read_bytes():
+                raise SystemExit(f"Local checkout path embedded in {path.name}")
             binaries.append(path)
         main = staged / ("Contents/MacOS/KCSSH" if mac else "KCSSHiOS")
         if main not in binaries or not any(p.name == "TailscaleKit" for p in binaries):
@@ -51,8 +55,12 @@ def package(app, output):
         archive = root / output.name
         run("ditto", "-c", "-k", "--keepParent", "--norsrc", "--noextattr", staged if mac else payload, archive)
         with ZipFile(archive) as z:
-            if z.testzip() or any(not z.getinfo(p.relative_to(root).as_posix()).external_attr >> 16 & 0o111 for p in binaries):
-                raise SystemExit("Invalid ZIP or missing executable permissions")
+            if z.testzip():
+                raise SystemExit("Invalid package CRC")
+            for binary in binaries:
+                entry = z.getinfo(binary.relative_to(root).as_posix())
+                if not (entry.external_attr >> 16) & 0o111:
+                    raise SystemExit(f"Missing executable permissions on {entry.filename}")
         archive.replace(output)
         print(f"PASS {output.name}: {len(binaries)} unsigned arm64 binaries")
 

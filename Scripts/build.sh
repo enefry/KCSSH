@@ -37,6 +37,7 @@ archive() {
     if [[ $mode == unsigned ]]; then
         # Never use the local team's identifiers in a shareable build.
         flags+=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=
+            "OTHER_CFLAGS=\$(inherited) \"-ffile-prefix-map=$root=.\""
             SECRETIVE_BASE_BUNDLE_ID_OSS=com.example.kcssh "KCSSH_REPOSITORY=${GITHUB_REPOSITORY:-}")
         if [[ -n ${GITHUB_RUN_ID:-} ]]; then
             flags+=("CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
