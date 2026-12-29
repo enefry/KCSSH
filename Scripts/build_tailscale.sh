@@ -14,7 +14,7 @@ if [[ $(git worktree list --porcelain | grep -c '^worktree ') -gt 1 ]]; then
     derived="$derived/${name//[^a-zA-Z0-9._-]/_}"
 fi
 mkdir -p "$work" "$vendor" "$root/.noindex/logs"
-stamp=$({ xcodebuild -version; shasum -a 256 Scripts/build_tailscale.sh Scripts/Tailscale/*.go; } | shasum -a 256 | cut -d' ' -f1)
+stamp=$({ xcodebuild -version; shasum -a 256 Scripts/build_tailscale.sh Scripts/Tailscale/*.go Scripts/Tailscale/core.sum; } | shasum -a 256 | cut -d' ' -f1)
 if [[ -f "$output/Info.plist" && -f "$work/version" && $(cat "$work/version") == "$stamp" && -f "$work/ts-module/tsnet/kcssh_peer.go" ]]; then
     exit 0
 fi
@@ -26,6 +26,12 @@ git -C "$repo" cat-file -e "$rev^{commit}" 2>/dev/null || git -C "$repo" fetch -
 git -C "$repo" archive "$rev" | tar -x -C "$work"
 cp Scripts/Tailscale/bridge.go "$work/kcssh.go"
 cd "$work"
+# Override libtailscale's older core and the two indirect dependencies it raises.
+go mod edit \
+    -require=tailscale.com@v1.106.8 \
+    -require=github.com/creack/pty@v1.1.25-0.20260601142114-9246436fffe8 \
+    -require=github.com/tailscale/wireguard-go@v0.0.0-20261204003109-5d2f71d36889
+cat "$root/Scripts/Tailscale/core.sum" >> go.sum
 go mod download tailscale.com
 # Keep the Go module cache pristine. Never log the browser login URL.
 python3 - <<'PY'

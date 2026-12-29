@@ -91,7 +91,7 @@ python3 Scripts/test_embedded_tailnet.py
 python3 Scripts/test_embedded_tailnet.py <模拟器UDID>
 ```
 
-[构建脚本](../Scripts/build_tailscale.sh) 锁定官方 [libtailscale 6e39932](https://github.com/tailscale/libtailscale/tree/6e39932dde8ba75d13a79281cb0792d78e74e79f) 和其 go.mod 中的 tailscale.com v1.106.3。构建 macOS 15、iOS 18 和 iOS 18 模拟器的 arm64 Framework，合并到 `Sources/Packages/Vendor/TailscaleKit.xcframework`。该产物由本地 Swift 包引入，未纳入 Git。SDK 与 App 共用工程的 DerivedData。两端主程序只链接 arm64。Xcode 会为共享 Swift 包额外编译 arm64e，因此脚本还会从同一份官方源码生成用于类型检查的 arm64e Swift 接口。四个 Mac XPC 保留 arm64 和 arm64e，均不链接 TailscaleKit。
+[构建脚本](../Scripts/build_tailscale.sh) 锁定官方 [libtailscale 6e39932](https://github.com/tailscale/libtailscale/tree/6e39932dde8ba75d13a79281cb0792d78e74e79f)，并将内置的 [tailscale.com 核心](https://github.com/tailscale/tailscale/tree/v1.106.8) 从上游默认的 v1.106.3 升级到 v1.106.8。核心及随之更新的两个间接依赖使用[固定校验和](../Scripts/Tailscale/core.sum)。构建 macOS 15、iOS 18 和 iOS 18 模拟器的 arm64 Framework，合并到 `Sources/Packages/Vendor/TailscaleKit.xcframework`。该产物由本地 Swift 包引入，未纳入 Git。SDK 与 App 共用工程的 DerivedData。两端主程序只链接 arm64。Xcode 会为共享 Swift 包额外编译 arm64e，因此脚本还会从同一份官方源码生成用于类型检查的 arm64e Swift 接口。四个 Mac XPC 保留 arm64 和 arm64e，均不链接 TailscaleKit。
 
 Swift 层用官方 TailscaleNode 和内存 LocalAPI 获取状态。构建时在工程缓存的源码副本里加入[拨号与注销接口](../Scripts/Tailscale/bridge.go)，使用[只允许用户态 TCP 的拨号方法](../Scripts/Tailscale/peer.go)和 libtailscale 原有的 socketpair 交给 libssh2。禁用登录链接日志、logtail 和环境变量认证，按 Go 侧持有的描述符清理连接。升级 SDK 时需重新核对这些适配。测试在回环地址运行官方测试控制服务、DERP 和独立 SSH 对端，不访问真实账号或执行远端命令。
 
