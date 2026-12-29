@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
     echo "Usage: $0 [all|mac|ios] [--unsigned|--archive-only]"
-    echo "Build Release archives. By default also create a Mac ZIP and a development IPA."
+    echo "Build Release archives. Export a Mac ZIP and iOS IPA unless --archive-only is specified."
 }
 
 platform=all
@@ -35,7 +35,13 @@ archive() {
     local scheme=$1 destination=$2 directory=$3
     local -a flags=(-skipPackageUpdates)
     if [[ $mode == unsigned ]]; then
-        flags+=(CODE_SIGNING_ALLOWED=NO)
+        # Never use the local team's identifiers in a shareable build.
+        flags+=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=
+            SECRETIVE_BASE_BUNDLE_ID_OSS=com.example.kcssh "KCSSH_REPOSITORY=${GITHUB_REPOSITORY:-}")
+        if [[ -n ${GITHUB_RUN_ID:-} ]]; then
+            flags+=("CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+                "CI_BUILD_LINK=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+        fi
         directory="$directory/unsigned"
     fi
     mkdir -p "$directory"
@@ -63,6 +69,8 @@ archive() {
         if [[ $mode == signed ]]; then
             ditto -c -k --keepParent "$app" "$directory/KCSSH.zip"
             echo "ZIP: $directory/KCSSH.zip"
+        elif [[ $mode == unsigned ]]; then
+            python3 -I Scripts/package_unsigned.py "$app" "$directory/KCSSH-macOS-unsigned.zip"
         fi
     else
         app="$app/KCSSHiOS.app"
@@ -74,6 +82,8 @@ archive() {
             local ipa="$directory/export/KCSSHiOS.ipa"
             test -s "$ipa"
             echo "IPA: $ipa"
+        elif [[ $mode == unsigned ]]; then
+            python3 -I Scripts/package_unsigned.py "$app" "$directory/KCSSH-iOS-unsigned.ipa"
         fi
     fi
     echo "$scheme build $version: $path"

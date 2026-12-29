@@ -1,15 +1,11 @@
-## KCSSH for Mac
+## KCSSH 未签名构建
 
-适用于搭载 Apple Silicon 的 Mac，最低系统版本为 macOS 15。本次发布附件为 `KCSSH.zip`。
+- `KCSSH-macOS-unsigned.zip` 包含 Apple Silicon 版 KCSSH.app，要求 macOS 15 或更高版本。
+- `KCSSH-iOS-unsigned.ipa` 适用于运行 iOS 或 iPadOS 18 及以上系统的真机。
+- 下载三个附件后，在同一目录运行 `shasum -a 256 -c SHA256SUMS.txt` 可核对文件完整性。
 
-## 功能与修复
+两个包都需要自行签名。使用钥匙串共享时，请从源码构建，确保两端的开发团队、基础 Bundle ID 和访问组一致。
 
-<!-- 发布前列出用户可见的改动、修复及已知限制。 -->
+## 更新内容
 
-## 升级说明
-
-<!-- 如果改动涉及同步格式或密钥库兼容性，写明各设备的升级顺序及备份要求。 -->
-
-## 构建记录
-
-[GitHub Actions 构建日志](https://github.com/REPOSITORY_SLUG/actions/runs/RUN_ID) · [KCSSH.zip 构建证明](https://github.com/REPOSITORY_SLUG/attestations/ATTESTATION_ID)
+<!-- 发布前列出用户可见的改动、修复、已知限制和升级注意事项。 -->

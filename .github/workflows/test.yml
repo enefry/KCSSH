@@ -1,19 +1,24 @@
 name: Test
 
 on: [push, pull_request]
+
+permissions:
+  contents: read
+
 jobs:
   test:
-    permissions:
-        contents: read
     runs-on: xcode-27
-    timeout-minutes: 10
+    timeout-minutes: 35
     steps:
-    - uses: actions/checkout@v5
-    - name: Build TailscaleKit
-      run: Scripts/build_tailscale.sh
-    - name: Test Main Packages
-      run: xcrun xcodebuild -project Sources/KCSSH.xcodeproj -derivedDataPath "$PWD/.noindex/DerivedData" -scheme PackageTests -destination 'platform=macOS' test
-      # SPM doesn't seem to pick up on the tests currently?
-      # run: swift test --build-system swiftbuild --package-path Sources/Packages
-    - name: Test SecretKit Packages
-      run: swift test --build-system swiftbuild
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/apple-tools
+      - name: Generate project and build TailscaleKit
+        run: ./Scripts/generate_project.sh
+      - name: Test main packages
+        run: |
+          xcodebuild -project Sources/KCSSH.xcodeproj -derivedDataPath "$PWD/.noindex/DerivedData" \
+            -scheme PackageTests -destination 'platform=macOS,arch=arm64' -parallel-testing-enabled NO test
+      - name: Test SecretKit packages
+        run: swift test --build-system swiftbuild --scratch-path "$PWD/.noindex/SwiftPM"

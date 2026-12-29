@@ -1,0 +1,21 @@
+name: Apple build tools
+description: Prepare the Go toolchain, XcodeGen and GNU rsync for TailscaleKit.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v6
+      with:
+        go-version: '1.27.5'
+        cache: false
+    - shell: bash
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: '1'
+        HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      run: |
+        set -euo pipefail
+        brew install xcodegen rsync
+        # Apple's openrsync can leave the Go module copy read-only.
+        echo "$(brew --prefix rsync)/bin" >> "$GITHUB_PATH"
+        go version
+        xcodebuild -version
+        xcodegen --version
