@@ -1,0 +1,14 @@
+KCSSH_BUILD_NUMBER = 1
+#include? "../../.noindex/BuildNumber.xcconfig"
+
+// Swift packages built with arm64e lack an Intel slice. Keep the XPC arm64e slice.
+EXCLUDED_ARCHS[sdk=macosx*] = $(inherited) x86_64
+
+CI_VERSION = $(MARKETING_VERSION)
+CI_BUILD_LINK =
+KCSSH_REPOSITORY =
+
+#include? "OpenSource.xcconfig"
+
+SECRETIVE_BASE_BUNDLE_ID = $(SECRETIVE_BASE_BUNDLE_ID_OSS:default=com.example.kcssh)
+SECRETIVE_DEVELOPMENT_TEAM = $(SECRETIVE_DEVELOPMENT_TEAM_OSS)

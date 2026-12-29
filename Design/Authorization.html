@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KCSSH · 批量修改应用授权</title>
+<style>
+:root{color-scheme:light dark;--ink:#1c2027;--muted:#666f7b;--edge:#dfe2e7;--panel:#fff;--side:#f1f3f6;--canvas:#e2e8f0;--bg:#f9fafc;--blue:#066bdc;--wash:#eaf3ff;--green:#08734e;--warn:#a84c04;--shadow:0 1px 2px #182b4612;font:14px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink);background:var(--canvas);accent-color:var(--blue)}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;min-height:100vh;display:grid;place-items:center}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer;background:var(--panel);padding:5px 11px;border:1px solid var(--edge);border-radius:8px;box-shadow:var(--shadow);font-size:13px;white-space:nowrap}
+button:hover,select:hover{border-color:var(--blue)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.48;cursor:default;transform:none}
+input[type=checkbox]{width:16px;height:16px;margin:0;cursor:pointer}
+b,strong{font-weight:600}
+small,.muted{color:var(--muted);font-size:12px}
+h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:-.4px}h2{font-size:24px;letter-spacing:-.55px}
+.flex,nav,header,footer,.title,.tools,.line,.review{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.main{background:#0673ea;color:white;border-color:transparent;font-weight:550;padding:6px 16px}
+.plain,.link,.navItem,.segment button{border:none;background:transparent;box-shadow:none;padding:0}
+.link{color:var(--blue)}.link:hover{text-decoration:underline}
+.shell{display:grid;grid-template-columns:212px minmax(0,1fr);width:min(1100px,100%);height:min(760px,calc(100vh - 40px));min-height:630px;border-radius:19px;box-shadow:0 20px 48px -15px #243a593f,0 2px 12px #243a5910;overflow:hidden;border:1px solid #73839455;background:var(--panel)}
+aside{display:flex;flex-direction:column;gap:15px;padding:0 13px 16px;background:var(--side);border-right:1px solid var(--edge);overflow:auto}
+.lights{padding:21px 0 2px 7px;display:flex;gap:8px}.lights i{height:12px;width:12px;border-radius:50%;background:#ff5f57;border:1px solid #0001}.lights i+i{background:#febb2f}.lights i+i+i{background:#2ac840}
+.title{margin:4px 5px}.title svg{color:var(--blue);width:23px;height:24px}
+.segment{display:flex;background:#8882;border-radius:9px;padding:3px;gap:3px}
+.segment button{flex:1;padding:4px 8px;color:var(--muted)}
+.segment button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #1112;border-radius:7px;font-weight:550}
+nav{align-items:stretch;flex-direction:column;gap:3px}
+.navItem{display:flex;align-items:center;text-align:left;padding:8px;gap:10px;font-weight:500}
+.navItem:hover{background:#8881}.navItem.on{background:var(--blue);color:white}.navItem.on small{color:inherit}
+.tile{display:grid;place-items:center;border-radius:7px;height:25px;width:25px;color:#fff;font-size:14px;font-weight:650;box-shadow:inset 0 0 0 1px #0001}
+.R{background:linear-gradient(145deg,#fa9631,#f558aa 50%,#9063ef)}.K{background:linear-gradient(145deg,#43bcfc,#0056c9)}.V{background:linear-gradient(145deg,#32b9d3,#1c7cbc)}
+aside .end{margin-top:auto;display:grid;justify-items:start;gap:6px;padding:7px 6px 0;border-top:1px solid var(--edge)}
+main{min-width:0;display:flex;flex-direction:column;min-height:0}
+header{padding:21px 26px 16px;flex-wrap:wrap}
+header .segment{min-width:185px}
+.tools{margin:0 26px 14px;flex-wrap:wrap}
+.search{display:flex;gap:6px;align-items:center;border-radius:8px;padding:5px 9px;background:var(--side);color:var(--muted)}
+.search input{outline:none;border:0;background:none;font-size:13px;width:145px;color:var(--ink)}.search:focus-within{outline:2px solid var(--blue)}
+.info{font-size:13px;color:var(--muted)}
+svg{height:17px;width:17px;flex-shrink:0;vertical-align:middle}
+.list{flex:1;overflow:auto;border-top:1px solid var(--edge)}
+.row{display:grid;grid-template-columns:22px minmax(140px,1.15fr) minmax(108px,.8fr) minmax(138px,1fr) 94px;align-items:center;gap:9px;padding:11px 26px;border-bottom:1px solid var(--edge);width:100%}
+.row.top{position:sticky;top:0;z-index:1;background:var(--bg);font-size:12px;color:var(--muted);padding-block:8px}
+.row:not(.top){cursor:pointer}.row:not(.top):hover{background:var(--bg)}.row.sel,.row.sel:hover{background:var(--wash)}
+.row small,.line small{display:block;margin-top:2px}
+.row .plain{text-align:left;font-size:14px;display:flex;align-items:center;gap:6px}
+.row .plain svg{color:var(--muted);width:13px}.row .plain[aria-expanded=true] svg{transform:rotate(90deg)}
+.key{display:flex;gap:6px;align-items:center;color:var(--blue)}
+.warn{color:var(--warn)}.ok{color:var(--green)}
+.sub{background:var(--bg);padding:4px 26px 4px 77px;border-bottom:1px solid var(--edge)}
+.line{padding:9px 0;font-size:13px;gap:18px}.line+.line{border-top:1px solid var(--edge)}
+.line small{font-family:ui-monospace,monospace}
+.dot{display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:6px;vertical-align:2px}
+footer{padding:14px 24px 16px;flex-wrap:wrap;border-top:1px solid var(--edge);background:var(--bg);gap:9px}
+footer .note{width:100%;font-size:12px;color:var(--muted)}
+dialog{background:var(--panel);color:var(--ink);width:min(540px,95vw);border:1px solid var(--edge);padding:22px;border-radius:16px;box-shadow:0 24px 65px #1020303d}
+dialog::backdrop{background:#101c342e}
+dialog h2{font-size:20px}dialog p{margin:7px 0 16px}dialog .actions{margin-top:18px;justify-content:flex-end}
+.review{padding:10px 0;border-bottom:1px solid var(--edge);font-size:13px}.review small{display:block}.review b{font-size:14px}
+#diff{max-height:42vh;overflow:auto;margin:13px 0}.notice{background:var(--side);padding:10px 12px;border-radius:9px;font-size:13px}
+label.flex{font-size:13px}.empty{padding:35px;text-align:center;color:var(--muted)}
+@media(prefers-color-scheme:dark){:root{--ink:#f5f7fd;--muted:#b0b6c0;--edge:#ffffff20;--panel:#26272a;--canvas:#151619;--side:#303236;--bg:#222327;--blue:#429aff;--wash:#18395e;--green:#63d6ac;--warn:#ffb56a}}
+@media(max-width:960px){body{padding:0}.shell{height:100vh;border-radius:0;grid-template-columns:173px minmax(0,1fr)}.row,header,footer{padding-inline:14px}.tools{margin-inline:14px}.sub{padding-inline:45px 14px}.row{grid-template-columns:18px minmax(120px,1fr) minmax(88px,.8fr) minmax(120px,1fr) 85px}.navItem{gap:6px}.tile{width:20px;height:20px}}
+@media(max-width:760px){.shell{display:flex;flex-direction:column;min-height:700px}aside{padding:10px;gap:8px;flex-direction:row;align-items:center;flex-wrap:wrap;overflow:visible}aside .end,.lights,.title{display:none}nav{flex-direction:row;overflow:auto;width:100%}main{flex:1}.row{padding:10px;grid-template-columns:18px 1.2fr 1fr 1fr}.row>:last-child{display:none}.row small{font-size:11px;overflow-wrap:anywhere}.row .plain{white-space:normal;overflow-wrap:anywhere}.sub{padding-left:20px}.line{gap:8px;flex-wrap:wrap}.tools{gap:8px}header{padding:12px}.tools .grow{display:none}.review{flex-wrap:wrap}}
+</style>
+<div class="shell">
+<aside>
+<div class="lights"><i></i><i></i><i></i></div>
+<div class="title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5Z"/><path d="m8 11 3 3 5-6"/></svg><h1>应用授权</h1></div>
+<div class="segment" id="axis"></div>
+<nav></nav>
+<div class="end"><small>交互原型 · 仅使用示例数据</small><button class="link" id="reset">重置演示</button></div>
+</aside>
+<main>
+<header><div class="grow"><h2 id="name"></h2><div class="info" id="source"></div></div><div class="segment" id="op"></div></header>
+<div class="tools"><label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5.7"/><path d="m12 12 6 6"/></svg><input type="search" placeholder="搜索密钥或目标" aria-label="搜索"></label><span class="grow"></span><button id="expand"></button><button id="cleanup"></button></div>
+<div class="list" id="list"></div>
+<footer></footer>
+</main>
+</div>
+<dialog><div id="sheet"></div></dialog>
+<script>
+const $=q=>document.querySelector(q), apps=['Rex','KCSSH','VS Code'],keys=['qcloud','greencloud','WPC-VPS','bwg-e384','oracle-e384','Home'],ask='每次确认',week='一周',inherit='恢复继承',times=[ask,'5 分钟','15 分钟','1 小时','一天',week,'一个月','永久','拒绝',inherit]
+const fp=['A9K4','E512','C942','D8CF','27D3','B779']
+const chevron='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m5 3 5 5-5 5"/></svg>'
+const keyIcon='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 9a5.2 5.2 0 1 1 3 3L9 14H7v2H5v2H2v-3Z"/><circle cx="13.8" cy="6.2" r="1"/></svg>'
+let data=[],axis=0,op=0,anchor=0,selected=new Set(),openRows=new Set(),mode='target',duration=week,toast=''
+function init(){
+ data=[]
+ for(let app=0;app<3;app++)for(let k=0;k<keys.length;k++)for(let type=0;type<2;type++){
+ const rex=!app&&!type, targets=[]
+ const n=type?1:k===2?2:1
+ for(let j=0;j<n;j++)targets.push({name:type?'git':(k===5?'admin':'root')+' @ SHA256:…'+['9XsY','hP2j','K3lw','mZ1D','gQ4a','nT5f'][k]+(j?'43':'72'),rule:rex&&k>0&&k<5?week:null})
+ data.push({id:data.length,app,k,type,targets,base:rex&&k===3?week:null,parent:app===1?'一天':ask})
+ }
+ axis=op=anchor=0;duration=week;mode='target';reset();selected=new Set([0,2]);openRows.add(0);render()
+}
+function reset(){selected.clear();openRows.clear();$('.search input').value='';toast=''}
+const label=r=>axis?apps[r.app]:keys[r.k], base=r=>r.base||r.parent, effective=(r,t)=>t.rule||base(r)
+const group=()=>data.filter(r=>r.type===op&&(axis?r.k:r.app)===anchor)
+const shown=()=>group().filter(r=>[label(r),...r.targets.map(t=>t.name),fp[r.k]].join(' ').toLowerCase().includes($('.search input').value.toLowerCase().trim()))
+const scopeName=()=>axis?keys[anchor]:apps[anchor]
+const options=(values,chosen)=>values.map(v=>'<option '+(v===chosen?'selected':'')+'>'+v+'</option>').join('')
+function segment(id,names,index,change){
+ $(id).innerHTML=names.map((name,i)=>'<button class="'+(index===i?'on':'')+'" aria-pressed="'+(i===index)+'">'+name+'</button>').join('')
+ ;[...$(id).children].forEach((b,i)=>b.onclick=()=>{if(i!==index){change(i);reset();render()}})
+}
+function render(){
+ segment('#axis',['按应用','按密钥'],axis,i=>{axis=i;anchor=0})
+ segment('#op',['SSH 登录','SSHSIG'],op,i=>op=i)
+ $('nav').innerHTML=(axis?keys:apps).map((v,i)=>'<button class="navItem '+(anchor===i?'on':'')+'" data-i="'+i+'">'+(axis?'<span class="key">'+keyIcon+'</span>':'<span class="tile '+v[0]+'">'+v[0]+'</span>')+'<span class="grow">'+v+'</span><small>'+(axis?apps.length:keys.length)+'</small></button>').join('')
+ $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{anchor=+b.dataset.i;reset();render()})
+ $('#name').textContent=scopeName()
+ $('#source').textContent=axis?'密钥指纹 …'+fp[anchor]+' · 按应用分别设置':'全部密钥默认 · '+group()[0].parent
+ $('.search input').placeholder=axis?'搜索应用或目标':'搜索密钥或目标'
+ list()
+}
+function list(){
+ const rows=shown(),allOpen=rows.length&&rows.every(r=>openRows.has(r.id))
+ $('#expand').textContent=allOpen?'全部收起':'展开目标';$('#expand').disabled=!rows.length
+ $('#expand').onclick=()=>{for(const r of rows)allOpen?openRows.delete(r.id):openRows.add(r.id);list()}
+ const same=rows.flatMap(r=>r.targets.filter(t=>t.rule&&t.rule===base(r)).map(t=>({r,t})))
+ $('#cleanup').textContent='整理相同规则'+(same.length?' ('+same.length+')':'');$('#cleanup').disabled=!same.length
+ $('#cleanup').onclick=()=>preview(same,'clean',inherit)
+ $('#list').innerHTML='<div class="row top"><input aria-label="全选筛选结果" type="checkbox" id="all"><span>'+(axis?'应用':'密钥')+' · '+rows.length+'</span><span>默认策略</span><span>已验证目标</span><span>目标例外</span></div>'+rows.map(r=>{
+ const expanded=openRows.has(r.id),sel=selected.has(r.id),ex=r.targets.filter(t=>t.rule).length,vals=[...new Set(r.targets.map(t=>effective(r,t)))],v=vals.length===1?vals[0]:'多种策略'
+ return '<div class="row '+(sel?'sel':'')+'" data-row="'+r.id+'"><input type="checkbox" aria-label="选择 '+label(r)+'" '+(sel?'checked':'')+'><button class="plain" aria-expanded="'+expanded+'">'+chevron+'<span><b>'+label(r)+'</b><small>'+(axis?'应用':'…'+fp[r.k])+'</small></span></button><div>'+base(r)+'<small>'+(r.base?'单独设置':'继承全部密钥')+'</small></div><div><b class="'+(v===ask?'warn':v==='拒绝'?'warn':'ok')+'"><i class="dot"></i>'+v+'</b><small>'+r.targets.length+' 个目标</small></div><button class="link">'+(ex?ex+' 项例外':'查看目标')+'</button></div>'+
+ (expanded?'<div class="sub">'+r.targets.map((t,j)=>'<div class="line"><div class="grow"><b>'+t.name+'</b><small>'+(t.rule?(t.rule===base(r)?'与默认策略相同':'精确目标例外'):'继承密钥默认策略')+'</small></div><b>'+effective(r,t)+'</b><button data-target="'+r.id+','+j+'">修改</button></div>').join('')+'</div>':'')
+ }).join('')+(rows.length?'':'<div class="empty">没有符合条件的项目</div>')
+ const all=$('#all');all.checked=!!rows.length&&rows.every(r=>selected.has(r.id));all.indeterminate=!all.checked&&rows.some(r=>selected.has(r.id));all.disabled=!rows.length
+ all.onchange=()=>{rows.forEach(r=>all.checked?selected.add(r.id):selected.delete(r.id));toast='';list()}
+ document.querySelectorAll('[data-row]').forEach(el=>el.onclick=e=>{
+ const id=+el.dataset.row,s=e.target.closest('button')?openRows:selected;s.has(id)?s.delete(id):s.add(id);toast='';list()
+ })
+ document.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{
+ let [id,j]=b.dataset.target.split(',').map(Number),r=data[id],t=r.targets[j]
+ preview([{r,t}],'single',duration)
+ })
+ bar()
+}
+function bar(){
+ const rows=data.filter(r=>selected.has(r.id)),n=rows.reduce((a,r)=>a+r.targets.length,0)
+ $('footer').innerHTML=!rows.length?'<span class="info" role="status">'+(toast||'勾选多行可统一修改，展开行可单独修改一个目标。')+'</span>':
+ '<b class="grow">已选 '+rows.length+' '+(axis?'个应用':'把密钥')+'</b><select id="mode" aria-label="修改范围"><option value="target">仅已验证目标</option><option value="key">密钥默认策略</option></select><select id="duration" aria-label="授权时长">'+options(times,duration)+'</select><button id="preview" class="main">预览更改</button><button class="link" id="clear">取消</button><div class="note">'+(mode==='target'?'仅修改这 '+n+' 个'+(op?'用途':'目标')+'，新'+(op?'用途':'主机或用户')+'继续使用默认策略。':'默认策略也适用于新'+(op?'用途':'主机和用户')+'。已有目标例外将保留。')+'</div>'
+ if(!rows.length)return
+ $('#mode').value=mode;$('#mode').onchange=e=>{mode=e.target.value;bar()}
+ $('#duration').onchange=e=>duration=e.target.value
+ $('#clear').onclick=()=>{selected.clear();toast='';list()}
+ $('#preview').onclick=()=>preview(mode==='target'?rows.flatMap(r=>r.targets.map(t=>({r,t}))):rows.map(r=>({r})),mode,duration)
+}
+function preview(items,kind,value,include=false){
+ const clean=kind==='clean',key=kind==='key',single=kind==='single',remove=value===inherit
+ const changes=[],kept=[],skipped=[]
+ for(const {r,t} of items){
+ const prev=t?t.rule:r.base,before=t?effective(r,t):base(r),fallback=t?base(r):r.parent
+ const next=remove?null:value
+ if(prev!==next && (remove||value!==before))changes.push({r,t,next,before,after:next||fallback})
+ else skipped.push(label(r))
+ if(key)for(const target of r.targets.filter(s=>s.rule)){
+ if(include)changes.push({r,t:target,next:null,before:target.rule,after:next||fallback})
+ else kept.push({r,t:target})
+ }
+ }
+ const choose=clean||kind==='target'
+ const rows=changes.map(({r,t,next,before,after},i)=>{
+ const lift=before==='拒绝'&&after!=='拒绝'
+ return '<label class="review">'+(choose?'<input type="checkbox" aria-label="应用更改 '+label(r)+'" data-change="'+i+'" '+(lift?'':'checked')+'>':'')+'<div class="grow"><b>'+apps[r.app]+' · '+keys[r.k]+'</b><small>'+(t?t.name:'密钥默认策略')+' · '+(next===null?'恢复继承':(t?t.rule:r.base)?'更新':'新增')+'</small>'+(lift?'<small class="warn">将解除拒绝</small>':'')+'</div><span class="muted">'+before+'</span> → <strong>'+after+'</strong></label>'
+ }).join('')
+ const exceptions=key?items.reduce((a,{r})=>a+r.targets.filter(t=>t.rule).length,0):0
+ $('#sheet').innerHTML='<h2>'+(clean?'整理相同规则':single?'修改目标规则':'预览批量更改')+'</h2><p class="info">'+scopeName()+' · '+(op?'SSHSIG':'SSH 登录')+' · '+(key?'密钥默认策略':'仅所列目标')+'</p>'+
+ (single?'<label class="flex">授权时长 <select id="single">'+options(times,value)+'</select></label>':'')+
+ (exceptions?'<label class="flex"><input type="checkbox" id="include" '+(include?'checked':'')+'>同时移除 '+exceptions+' 项目标例外，让它们跟随默认策略</label>':'')+
+ '<div id="diff">'+(rows||'<div class="empty">策略已一致，无需写入。</div>')+'</div>'+
+ (skipped.length&&changes.length?'<p class="info">跳过 '+skipped.length+' 项已有设置 · '+[...new Set(skipped)].join('、')+'</p>':'')+
+ (kept.length?'<p class="warn">保留 '+kept.length+' 项例外，'+kept.map(({r,t})=>label(r)+' '+t.name+' 仍为'+t.rule).join('，')+'。</p>':'')+
+ '<div class="notice">'+(clean?'这些目标当前的策略相同。移除例外后，以后会跟随默认策略变化。':(key?'密钥默认策略也覆盖未来的新'+(op?'用途':'主机和用户')+'。':'未列出的目标保持原策略。')+'保存规则不会批准签名。生效策略有变化的目标下次使用时需重新认证。')+'</div>'+
+ '<div class="flex actions"><small class="grow">原型不会调用 Touch ID</small><button id="back">取消</button><button class="main" id="save" '+(!changes.length?'disabled':'')+'>模拟验证并保存 ('+changes.length+')</button></div>'
+ if(single)$('#single').onchange=e=>preview(items,kind,e.target.value)
+ if(exceptions)$('#include').onchange=e=>preview(items,kind,value,e.target.checked)
+ $('#back').onclick=()=>$('dialog').close()
+ const chosen=()=>choose?Array.from(document.querySelectorAll('[data-change]:checked'),el=>changes[+el.dataset.change]):changes
+ function updateCount(){
+ const count=chosen().length
+ $('#save').disabled=!count
+ $('#save').textContent='模拟验证并保存 ('+count+')'
+ }
+ document.querySelectorAll('[data-change]').forEach(el=>el.onchange=updateCount)
+ updateCount()
+ $('#save').onclick=()=>{
+ const edits=chosen()
+ for(const c of edits){if(c.t)c.t.rule=c.next;else c.r.base=c.next}
+ selected.clear();toast='模拟保存完成 · 一次验证，已更新 '+edits.length+' 条规则。仅本页生效。';$('dialog').close();list()
+ }
+ if(!$('dialog').open)$('dialog').showModal()
+}
+$('.search input').oninput=()=>{selected.clear();toast='';list()}
+$('#reset').onclick=init
+init()
+</script>
+</html>

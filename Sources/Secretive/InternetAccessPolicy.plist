@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ApplicationDescription</key>
+	<string>KCSSH manages SSH keys and connects to SSH servers selected by the user.</string>
+	<key>DeveloperName</key>
+	<string>Max Goedjen</string>
+	<key>Connections</key>
+	<array/>
+	<key>Services</key>
+	<array/>
+</dict>
+</plist>
